@@ -268,7 +268,6 @@ function frameBody() {
   }
   hud.update(game, player);
   renderer.render(scene, camera);
-  requestAnimationFrame(frame);
 }
 frame();
 
