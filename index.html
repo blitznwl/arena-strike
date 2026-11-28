@@ -35,6 +35,10 @@
     background: radial-gradient(circle, transparent 55%, #ff000088 100%); z-index: 4; }
   #centerMsg { top: 55%; left: 50%; transform: translate(-50%, -50%);
     font-size: 24px; font-weight: 700; }
+  #fps { top: 8px; left: 12px; font-size: 12px; color: #8f8; opacity: .85; }
+  #gpuTag { top: 22px; left: 12px; font-size: 10px; color: #9ab; opacity: .6; max-width: 340px; }
+  #pauseOverlay { display: none; cursor: pointer; }
+  #pauseOverlay h1 { font-size: 34px; }
   #scoreboard { top: 50%; left: 50%; transform: translate(-50%, -50%);
     background: #000000cc; padding: 14px 22px; display: none; min-width: 320px; }
   #scoreboard table { border-collapse: collapse; width: 100%; }
@@ -73,6 +77,8 @@
   <div id="killfeed" class="hud"></div>
   <div id="centerMsg" class="hud"></div>
   <div id="scoreboard" class="hud"></div>
+  <div id="fps" class="hud">-- fps</div>
+  <div id="gpuTag" class="hud"></div>
 </div>
 
 <div id="dmgFlash"></div>
@@ -85,6 +91,13 @@
   </div>
 </div>
 <div id="endOverlay" class="overlay" style="display:none"></div>
+<div id="pauseOverlay" class="overlay">
+  <div style="text-align:center">
+    <h1>Game paused</h1>
+    <p>The tab was in the background — browsers stop rendering frames there.</p>
+    <p>Click to resume</p>
+  </div>
+</div>
 
 <script type="module" src="./src/main.js"></script>
 </body>

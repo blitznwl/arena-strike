@@ -10,16 +10,27 @@ import { updateTracers } from './weapons.js';
 
 // --- Renderer / scene ---
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-// Software-rendered WebGL (VMs, no GPU) crawls at full res — cap the cost.
-const isLowEnd = !/gpu|graphics|nvidia|amd|radeon|intel/i.test(
-  (renderer.getContext() && (() => {
-    const dbg = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
-    return dbg ? String(renderer.getContext().getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
-  })()) || 'unknown'
-);
-const RENDER_SCALE = 0.75; // render at 75% resolution, big win on weak GPUs
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * RENDER_SCALE);
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+} catch (e) {
+  const ov = document.getElementById('startOverlay');
+  ov.innerHTML = '<div style="text-align:center"><h1>WebGL unavailable</h1>' +
+    '<p>Your browser failed to create a WebGL context.</p>' +
+    '<p>Enable hardware acceleration (chrome://gpu), update the browser, or try Chrome/Edge.</p></div>';
+  ov.style.display = 'flex';
+  throw e;
+}
+// Detect software rendering (SwiftShader/llvmpipe) and scale down for it.
+function detectGpuString() {
+  const gl = renderer.getContext();
+  const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+  return dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : 'unknown';
+}
+const gpuString = detectGpuString();
+const softwareGL = /swiftshader|llvmpipe|software|basic rendering/i.test(gpuString);
+let renderScale = softwareGL ? 0.5 : 0.75; // fill-rate is the bottleneck on weak GPUs
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * renderScale);
 renderer.setSize(innerWidth, innerHeight);
 
 const scene = new THREE.Scene();
@@ -195,6 +206,33 @@ function updateScope(dt) {
 
 // --- Loop ---
 let last = performance.now();
+// FPS counter + quality toggle (Y cycles low/med/high render scale)
+const fpsEl = document.getElementById('fps');
+const gpuEl = document.getElementById('gpuTag');
+if (gpuEl) gpuEl.textContent = gpuString.slice(0, 70);
+let fpsFrames = 0, fpsT0 = performance.now();
+const scales = [0.5, 0.75, 1.0];
+let scaleIdx = softwareGL ? 0 : 1;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * scales[scaleIdx]);
+// Temporary HUD message that survives hud.update() overwriting centerMsg
+const centerEl = document.getElementById('centerMsg');
+let msg = '', msgUntil = 0;
+function flashMsg(t, s = 1.5) { msg = t; msgUntil = performance.now() + s * 1000; }
+function applyScale() {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * scales[scaleIdx]);
+  flashMsg(`Quality: ${['Low', 'Medium', 'High'][scaleIdx]} (${scales[scaleIdx] * 100}%)`);
+}
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyY') { scaleIdx = (scaleIdx + 1) % scales.length; applyScale(); }
+});
+// Pause overlay when the tab is hidden (rAF stops there — looks like a freeze)
+const pauseOv = document.getElementById('pauseOverlay');
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (pauseOv) pauseOv.style.display = 'flex'; }
+  else { if (pauseOv) pauseOv.style.display = 'none'; }
+});
+pauseOv?.addEventListener('click', () => { pauseOv.style.display = 'none'; });
+
 function frame() {
   try {
     frameBody();
@@ -209,6 +247,12 @@ function frameBody() {
   let dt = (now - last) / 1000;
   last = now;
   dt = Math.min(dt, 0.05);
+
+  fpsFrames++;
+  if (now - fpsT0 >= 500) {
+    fpsEl.textContent = Math.round(fpsFrames * 1000 / (now - fpsT0)) + ' fps';
+    fpsFrames = 0; fpsT0 = now;
+  }
 
   if (!game.over) {
     game.timeLeft -= dt;
@@ -235,4 +279,4 @@ window.addEventListener('resize', () => {
 });
 
 // debug hooks for automated testing
-window.game = { game, player, ctx };
+window.game = { game, player, ctx, renderer, gpuString, softwareGL };
