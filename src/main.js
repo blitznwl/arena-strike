@@ -10,8 +10,16 @@ import { updateTracers } from './weapons.js';
 
 // --- Renderer / scene ---
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+// Software-rendered WebGL (VMs, no GPU) crawls at full res — cap the cost.
+const isLowEnd = !/gpu|graphics|nvidia|amd|radeon|intel/i.test(
+  (renderer.getContext() && (() => {
+    const dbg = renderer.getContext().getExtension('WEBGL_debug_renderer_info');
+    return dbg ? String(renderer.getContext().getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+  })()) || 'unknown'
+);
+const RENDER_SCALE = 0.75; // render at 75% resolution, big win on weak GPUs
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * RENDER_SCALE);
 renderer.setSize(innerWidth, innerHeight);
 
 const scene = new THREE.Scene();

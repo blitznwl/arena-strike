@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebGL Benchmark</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+const renderer = new THREE.WebGLRenderer({ antialias: false });
+renderer.setPixelRatio(1);
+renderer.setSize(640, 360);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x888888);
+const cam = new THREE.PerspectiveCamera(70, 640/360, 0.1, 500);
+cam.position.z = 5;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1));
+for (let i = 0; i < 50; i++) {
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(1, 1, 1),
+    new THREE.MeshLambertMaterial({ color: 0x3388ff })
+  );
+  m.position.set((i % 10) - 5, ((i * 7) % 10) % 5, ((i * 3) % 10) % 5);
+  scene.add(m);
+}
+let frames = 0;
+const t0 = performance.now();
+(function f() {
+  frames++;
+  scene.rotation.y += 0.01;
+  renderer.render(scene, cam);
+  if (performance.now() - t0 < 3000) requestAnimationFrame(f);
+  else {
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    window.__bench = {
+      fps: +(frames / 3).toFixed(1),
+      renderer: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'n/a',
+    };
+  }
+})();
+</script>
+</body>
+</html>
