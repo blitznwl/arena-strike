@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Arena Strike</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #111;
+    font-family: 'Segoe UI', system-ui, sans-serif; }
+  #c { position: fixed; inset: 0; }
+  .hud { position: fixed; pointer-events: none; color: #eee;
+    text-shadow: 0 1px 3px #000; z-index: 5; }
+  #hpWrap { left: 24px; bottom: 22px; width: 240px; }
+  #hpBar { height: 14px; background: #2b3038; border: 1px solid #00000066; }
+  #hpFill { height: 100%; width: 100%; background: #37b06a; transition: width .15s; }
+  #hpNum { font-size: 13px; margin-top: 3px; }
+  #ammoWrap { right: 24px; bottom: 18px; text-align: right; }
+  #ammoWrap .mag { font-size: 30px; font-weight: 700; }
+  #ammoWrap .reserve { font-size: 15px; color: #bbb; }
+  #weaponName { font-size: 12px; color: #99a; margin-top: 2px; }
+  #timerWrap { top: 10px; left: 50%; transform: translateX(-50%); text-align: center; }
+  #timer { font-size: 22px; font-weight: 700; }
+  #scores { font-size: 15px; margin-top: 2px; }
+  #scoreBlue { color: #5b9bff; font-weight: 700; }
+  #scoreRed { color: #ff6b5b; font-weight: 700; }
+  #killfeed { top: 10px; right: 12px; text-align: right; font-size: 13px; }
+  .feedrow { margin: 3px 0; transition: opacity .3s; }
+  .feedrow .blue { color: #5b9bff; } .feedrow .red { color: #ff6b5b; }
+  .feedrow .dim { color: #888; } .feedrow .wep { color: #ccc; font-size: 11px; }
+  .feedrow .me { color: #fff; font-weight: 700; }
+  #crosshair { left: 50%; top: 50%; }
+  .ch { position: absolute; background: #6f6; width: 2px; height: 10px; left: 50%; top: 50%; }
+  #hitmarker { left: 50%; top: 50%; transform: translate(-50%, -50%);
+    font-size: 22px; font-weight: 700; opacity: 0; transition: opacity .1s; }
+  #dmgFlash { position: fixed; inset: 0; opacity: 0; transition: opacity .25s;
+    background: radial-gradient(circle, transparent 55%, #ff000088 100%); z-index: 4; }
+  #centerMsg { top: 55%; left: 50%; transform: translate(-50%, -50%);
+    font-size: 24px; font-weight: 700; }
+  #scoreboard { top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: #000000cc; padding: 14px 22px; display: none; min-width: 320px; }
+  #scoreboard table { border-collapse: collapse; width: 100%; }
+  #scoreboard th, #scoreboard td { padding: 3px 14px; text-align: left; }
+  #scoreboard .blue td { color: #5b9bff; } #scoreboard .red td { color: #ff6b5b; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center;
+    justify-content: center; background: #000000a6; color: #fff; z-index: 10; }
+  .overlay h1 { font-size: 42px; margin-bottom: 6px; }
+  .overlay .blue { color: #5b9bff; } .overlay .red { color: #ff6b5b; }
+  .overlay p { color: #ccc; margin: 4px 0; }
+  .overlay .final { font-size: 26px; font-weight: 700; }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <div id="timerWrap" class="hud">
+    <div id="timer">5:00</div>
+    <div id="scores"><span id="scoreBlue">0</span> <span style="color:#888">—</span> <span id="scoreRed">0</span></div>
+  </div>
+  <div id="hpWrap" class="hud">
+    <div id="hpBar"><div id="hpFill"></div></div>
+    <div id="hpNum">100</div>
+  </div>
+  <div id="ammoWrap" class="hud">
+    <div><span class="mag" id="mag">30</span><span class="reserve"> / <span id="reserve">90</span></span></div>
+    <div id="weaponName">R-15 Carbine</div>
+  </div>
+  <div id="crosshair" class="hud">
+    <div class="ch" id="chT"></div><div class="ch" id="chB"></div>
+    <div class="ch" id="chL"></div><div class="ch" id="chR"></div>
+  </div>
+  <div id="hitmarker" class="hud">✕</div>
+  <div id="killfeed" class="hud"></div>
+  <div id="centerMsg" class="hud"></div>
+  <div id="scoreboard" class="hud"></div>
+</div>
+
+<div id="dmgFlash"></div>
+
+<div id="startOverlay" class="overlay">
+  <div style="text-align:center">
+    <h1>Arena Strike</h1>
+    <p>Click to play</p>
+    <p>WASD move · Mouse shoot · Space jump · Shift sprint · Ctrl crouch · R reload · 1/2/3 weapons · Tab scores</p>
+  </div>
+</div>
+<div id="endOverlay" class="overlay" style="display:none"></div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
