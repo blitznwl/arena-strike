@@ -10,7 +10,7 @@ export class Hud {
       mag: $('mag'), reserve: $('reserve'), weaponName: $('weaponName'),
       timer: $('timer'), scoreBlue: $('scoreBlue'), scoreRed: $('scoreRed'),
       killfeed: $('killfeed'), scoreboard: $('scoreboard'),
-      hitmarker: $('hitmarker'), dmgflash: $('dmgflash'),
+      hitmarker: $('hitmarker'), dmgflash: $('dmgFlash'),
       center: $('centerMsg'), end: $('endOverlay'),
       chT: $('chT'), chB: $('chB'), chL: $('chL'), chR: $('chR'),
     };
@@ -60,6 +60,7 @@ export class Hud {
   }
 
   flashDamage() {
+    if (!this.el.dmgflash) return;
     this.el.dmgflash.style.opacity = 0.55;
     clearTimeout(this._dmgTO);
     this._dmgTO = setTimeout(() => { this.el.dmgflash.style.opacity = 0; }, 140);

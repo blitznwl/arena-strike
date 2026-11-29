@@ -238,7 +238,12 @@ function frame() {
     frameBody();
   } catch (e) {
     window.__loopErr = String(e.stack || e);
-    return; // stop the loop but report the error
+    const ov = document.getElementById('pauseOverlay');
+    ov.style.display = 'flex';
+    ov.innerHTML = '<div style="text-align:center"><h1>Game error</h1>' +
+      '<p>' + (e && e.message ? e.message : e) + '</p>' +
+      '<p>Press F12 → Console for the full stack.</p></div>';
+    return; // stop the loop but report the error visibly
   }
   requestAnimationFrame(frame);
 }
